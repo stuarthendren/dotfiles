@@ -11,11 +11,11 @@ alias l='ls -CFlh'
 alias lsf="ls -alF | grep $"
 
 # exa based
-if command -v exa &> /dev/null
+if command -v eza &> /dev/null
 then
-    alias lt='exa -T'
-    alias l='exa -bghHliS'
-    alias ls='exa'
+    alias lt='eza -T'
+    alias l='eza -bghHliS'
+    alias ls='eza'
     alias la='l -a'
     alias lsf="ls -alF | grep $"
 fi
