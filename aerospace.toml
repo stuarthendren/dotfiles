@@ -262,6 +262,10 @@ run = "move-node-to-workspace T"
 if.app-id = 'com.apple.Terminal'
 run = "move-node-to-workspace T"
 
+[[on-window-detected]]
+if.app-id = 'ev.warp.Warp-Stable'
+run = "move-node-to-workspace T"
+
 # Z Work
 
 [[on-window-detected]]
