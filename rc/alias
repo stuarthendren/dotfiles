@@ -30,3 +30,5 @@ alias his='history | tail -n 100; echo "Only last 100. For full, type: history"'
 
 alias pm=pnpm
 alias px=pnpm dlx
+
+alias dontsleep='caffeinate -i' 
