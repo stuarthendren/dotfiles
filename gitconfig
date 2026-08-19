@@ -108,12 +108,7 @@
   gui = !bash -c 'NPM_TOKEN=test GITHUB_TOKEN=TEST github'
 
   # worktrees
-  mwt = "!f() { \
-  BARE=$(git rev-parse --git-common-dir) && \
-  ROOT=$(cd \"$(dirname \"$BARE\")\" && pwd) && \
-  git -C \"$BARE\" worktree add -b \"$1\" \"$ROOT/$1\" \"${2:-HEAD}\" && \
-  git -C \"$ROOT/$1\" branch --set-upstream-to=\"origin/$1\" 2>/dev/null || true \
-}; f"
+	mwt = "!f() { BARE=$(git rev-parse --git-common-dir) && ROOT=$(cd \"$(dirname \"$BARE\")\" && pwd) && git -C \"$BARE\" worktree add -b \"$1\" \"$ROOT/$1\" \"${2:-HEAD}\" && git -C \"$ROOT/$1\" branch --set-upstream-to=\"origin/$1\" 2>/dev/null || true; }; f \"$@\""
   lwt = worktree list
   rwt = worktree remove
 
@@ -138,7 +133,7 @@
  cmd = code --wait --diff $LOCAL $REMOTE 
 
 [push]
-	default = matching
+	default = simple
 	followTags = true
 [commit]
 	gpgsign = true
