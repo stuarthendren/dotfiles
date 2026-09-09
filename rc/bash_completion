@@ -1,1 +1,4 @@
-source <(kubectl completion zsh)
+if [ -n "${ZSH_VERSION:-}" ] && command -v kubectl >/dev/null 2>&1; then
+  # shellcheck disable=SC1090
+  source <(kubectl completion zsh)
+fi

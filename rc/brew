@@ -1,3 +1,24 @@
-# Add Brew 
+# Add Homebrew using its standard prefix for the current macOS architecture.
+# Fall back to PATH so custom macOS and Linuxbrew installations still work.
+homebrew_brew=""
 
-eval "$(/opt/homebrew/bin/brew shellenv)"
+if [ "$(uname -s)" = "Darwin" ]; then
+  case "$(uname -m)" in
+    arm64)
+      [ -x /opt/homebrew/bin/brew ] && homebrew_brew=/opt/homebrew/bin/brew
+      ;;
+    x86_64)
+      [ -x /usr/local/bin/brew ] && homebrew_brew=/usr/local/bin/brew
+      ;;
+  esac
+fi
+
+if [ -z "$homebrew_brew" ] && command -v brew >/dev/null 2>&1; then
+  homebrew_brew="$(command -v brew)"
+fi
+
+if [ -n "$homebrew_brew" ]; then
+  eval "$("$homebrew_brew" shellenv)"
+fi
+
+unset homebrew_brew

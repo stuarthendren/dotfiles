@@ -18,8 +18,8 @@ dockutil --no-restart --add '/Applications/iTerm.app'
 dockutil --no-restart --add '/Applications/Google Chrome.app'
 dockutil --no-restart --add '/Applications/Microsoft Teams.app'
 dockutil --no-restart --add '/Applications/Microsoft Outlook.app'
-dockutil --no-restart --add '~/Applications/Visual Studio Code.app'
-dockutil --no-restart --add '~/Applications/Figma.app'
-dockutil --no-restart --add '~/Downloads' --view grid --display folder --allhomes
+dockutil --no-restart --add "$HOME/Applications/Visual Studio Code.app"
+dockutil --no-restart --add "$HOME/Applications/Figma.app"
+dockutil --no-restart --add "$HOME/Downloads" --view grid --display folder --allhomes
 
 killall Dock

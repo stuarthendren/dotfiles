@@ -5,6 +5,5 @@ export SONAR_URL=https://sonar.committed.software
 export SONAR_HOST=https://sonar.committed.software
 export SONAR_USER=stuarthendren
 export SONAR_LOGIN=stuarthendren
-export NODE_BINARY_PATH=$HOME/.nvm/versions/node/v8.7.0/bin/node
 export LICENSE_FULL_NAME="Committed Software Ltd"
 export GITHUB_USERNAME=$DEFAULT_USER
