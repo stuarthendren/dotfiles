@@ -1,0 +1,27 @@
+with_secrets() {
+  local secret_file="$HOME/.config/dotfiles/secrets.enc.env"
+  local command_line
+
+  case $# in
+    0)
+      if [ -n "${BASH_VERSION:-}" ]; then
+        command_line='exec bash -i'
+      else
+        command_line='exec zsh -i'
+      fi
+      ;;
+    1) command_line="$1" ;;
+    *) printf '%s\n' "Usage: with_secrets ['command with arguments']" >&2; return 2 ;;
+  esac
+
+  if ! command -v sops >/dev/null 2>&1; then
+    printf '%s\n' 'Install SOPS with brew install sops age.' >&2
+    return 1
+  fi
+  if [ ! -r "$secret_file" ]; then
+    printf 'Create the encrypted file and link the shell package first. Expected %s\n' "$secret_file" >&2
+    return 1
+  fi
+
+  sops exec-env -- "$secret_file" "$command_line"
+}

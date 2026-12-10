@@ -1,0 +1,4 @@
+if ! command -v code >/dev/null 2>&1 &&
+  [ -x "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" ]; then
+  export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
+fi

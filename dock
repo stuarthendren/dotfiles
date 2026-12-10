@@ -1,25 +1,79 @@
-#!/bin/sh
+#!/bin/bash
 
-# Exit if not on mac 
-if [ "$(uname)" != "Darwin" ]; then
-  exit 0
+set -euo pipefail
+
+if [[ "$(uname -s)" != Darwin ]]; then
+  printf '%s\n' 'This Dock setup requires macOS.' >&2
+  exit 1
 fi
 
-CURRENT_SCRIPT_NAME=${0##*/}
+preview=false
+case "$#:${1:-}" in
+  0:) ;;
+  1:--dry-run) preview=true ;;
+  1:-h|1:--help) printf '%s\n' 'Usage: ./dock [--dry-run]'; exit 0 ;;
+  *) printf '%s\n' 'Usage: ./dock [--dry-run]' >&2; exit 1 ;;
+esac
 
-echo "##############################"
-echo "DOTFILES $CURRENT_SCRIPT_NAME"
-echo "##############################"
+app_names=()
+app_paths=()
 
-dockutil --no-restart --remove all
-dockutil --no-restart --add '/System/Applications/Finder.app/'
-dockutil --no-restart --add '/System/Applications/Messages.app/'
-dockutil --no-restart --add '/Applications/iTerm.app'
-dockutil --no-restart --add '/Applications/Google Chrome.app'
-dockutil --no-restart --add '/Applications/Microsoft Teams.app'
-dockutil --no-restart --add '/Applications/Microsoft Outlook.app'
-dockutil --no-restart --add '~/Applications/Visual Studio Code.app'
-dockutil --no-restart --add '~/Applications/Figma.app'
-dockutil --no-restart --add '~/Downloads' --view grid --display folder --allhomes
+resolve_app() {
+  local name="$1" path
+  shift
+  for path in "$@"; do
+    if [[ -d "$path" ]]; then
+      app_names+=("$name")
+      app_paths+=("$path")
+      printf '  %s\n' "$name"
+      return
+    fi
+  done
+  printf 'Skipping %s (app not installed).\n' "$name" >&2
+}
 
-killall Dock
+printf '%s\n' 'Pinned Dock apps in order:'
+resolve_app 'System Settings' '/System/Applications/System Settings.app'
+resolve_app 'Google Chrome' '/Applications/Google Chrome.app' "$HOME/Applications/Google Chrome.app"
+resolve_app 'Visual Studio Code' '/Applications/Visual Studio Code.app' "$HOME/Applications/Visual Studio Code.app"
+resolve_app 'Microsoft Outlook' '/Applications/Microsoft Outlook.app' "$HOME/Applications/Microsoft Outlook.app"
+resolve_app 'Microsoft Teams' '/Applications/Microsoft Teams.app' "$HOME/Applications/Microsoft Teams.app"
+resolve_app 'Claude' "$HOME/Applications/Claude.app" '/Applications/Claude.app'
+resolve_app 'Paradev' "$HOME/Applications/Superset.app" "$HOME/Applications/Paradev.app" \
+  '/Applications/Paradev.app' '/Applications/Superset.app'
+resolve_app 'Rex' "$HOME/Applications/Rex.app" '/Applications/Rex.app'
+
+downloads="$HOME/Downloads"
+if [[ -d "$downloads" ]]; then
+  printf '%s\n' 'Downloads: stack, fan view, sorted by date added.'
+else
+  printf '%s\n' 'Skipping Downloads (folder does not exist).' >&2
+fi
+if "$preview"; then exit 0; fi
+
+if ! command -v dockutil >/dev/null 2>&1; then
+  printf '%s\n' 'Install dockutil with brew install dockutil, or run ./setup --dock.' >&2
+  exit 1
+fi
+if [[ ${#app_paths[@]} -eq 0 ]]; then
+  printf '%s\n' 'No configured Dock apps were found.' >&2
+  exit 1
+fi
+
+# Build the complete replacement before touching the live preference domain.
+staging_dir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-dock.XXXXXXXX")
+trap 'rm -r "$staging_dir"' EXIT
+staged_plist="$staging_dir/com.apple.dock.plist"
+defaults export com.apple.dock "$staged_plist"
+defaults write "$staged_plist" persistent-apps -array
+defaults write "$staged_plist" persistent-others -array
+for index in "${!app_paths[@]}"; do
+  dockutil --no-restart --add "${app_paths[$index]}" --label "${app_names[$index]}" \
+    --section apps --position end "$staged_plist"
+done
+if [[ -d "$downloads" ]]; then
+  dockutil --no-restart --add "$downloads" --view fan --display stack \
+    --sort dateadded --section others "$staged_plist"
+fi
+defaults import com.apple.dock "$staged_plist"
+killall Dock 2>/dev/null || true

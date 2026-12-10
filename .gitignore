@@ -1,1 +1,3 @@
-rc/secrets
+/shell/.rc.d/secrets
+/shell/.config/dotfiles/secrets.env
+/karabiner/.config/karabiner/automatic_backups/
