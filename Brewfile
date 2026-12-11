@@ -2,6 +2,7 @@ tap "nikitabobko/tap"
 
 brew "age"
 brew "atuin"
+brew "carapace"
 brew "cloudflared"
 brew "composer"
 brew "duckdb"

@@ -59,6 +59,12 @@ if [[ -r /etc/bash_completion.d/docker-machine-prompt.bash ]]; then
   source /etc/bash_completion.d/docker-machine-prompt.bash
 fi
 
+# Carapace completions; loaded after oh-my-zsh has run compinit.
+if command -v carapace >/dev/null 2>&1; then
+  export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
+  source <(carapace _carapace zsh)
+fi
+
 if command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
 fi
