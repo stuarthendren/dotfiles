@@ -1,0 +1,9 @@
+# Keep shell history local.
+auto_sync = false
+secrets_filter = true
+
+# Ctrl-R searches. Up retains the shell's usual history behavior.
+bind_up_arrow = false
+enter_accept = false
+style = "compact"
+inline_height = 20

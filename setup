@@ -1,0 +1,228 @@
+#!/bin/bash
+
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: ./setup [options]
+
+Install the Brewfile dependencies and link the dotfiles with GNU Stow.
+
+  --dry-run           Show the setup plan and preview Stow links if available.
+  --install-homebrew  Run the official Homebrew installer if brew is missing.
+  --package NAME      Link only the named package. Repeat to select more.
+  --macos             Apply macOS preferences with ./macos.
+  --dock              Apply the Dock presets with ./dock.
+  -h, --help          Show this help.
+
+Packages: shell, bashrc, zshrc, nushell, git, gh, aerospace, karabiner, vscode.
+All packages are selected by default. bashrc, zshrc, and nushell also select shell.
+karabiner is stowed with folding, so ~/.config/karabiner is one folder link.
+EOF
+}
+
+fail() {
+  printf '%s\n' "$*" >&2
+  exit 1
+}
+
+package_selected() {
+  local package
+  for package in "${packages[@]}"; do
+    [[ "$package" == "$1" ]] && return 0
+  done
+  return 1
+}
+
+find_brew() {
+  local path
+  if command -v brew; then
+    return
+  fi
+  for path in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [[ -x "$path" ]]; then
+      printf '%s\n' "$path"
+      return
+    fi
+  done
+  return 1
+}
+
+# Karabiner-Elements only notices config changes when the whole
+# ~/.config/karabiner folder is the link, so its package is stowed with
+# folding. Every other package keeps --no-folding.
+stow_packages() {
+  local package unfolded=() folded=()
+  for package in "${packages[@]}"; do
+    if [[ "$package" == karabiner ]]; then
+      folded+=("$package")
+    else
+      unfolded+=("$package")
+    fi
+  done
+  if [[ ${#unfolded[@]} -gt 0 ]]; then
+    "$stow_bin" --target="$HOME" --no-folding "$@" --stow "${unfolded[@]}"
+  fi
+  if [[ ${#folded[@]} -gt 0 ]]; then
+    "$stow_bin" --target="$HOME" "$@" --stow "${folded[@]}"
+  fi
+}
+
+# A real ~/.config/karabiner folder would make Stow link karabiner.json
+# on its own, which Karabiner doesn't watch.
+karabiner_conflict() {
+  [[ -d "$karabiner_target" && ! -L "$karabiner_target" ]]
+}
+
+link_karabiner() {
+  "$stow_bin" --target="$HOME" --stow karabiner
+  # Karabiner watches the folder it found at startup, so restart its agent.
+  launchctl kickstart -k "gui/$(id -u)/org.pqrs.service.agent.Karabiner-Console-User-Server" >/dev/null 2>&1 || :
+}
+
+setup_zsh() {
+  local omz_dir="$HOME/.oh-my-zsh"
+
+  if [[ ! -r "$omz_dir/oh-my-zsh.sh" ]]; then
+    git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$omz_dir"
+  fi
+}
+
+setup_node() (
+  # nvm is sourced in its own shell so its environment changes stay there.
+  set +eu
+  export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+  nvm_path="$NVM_DIR/nvm.sh"
+  if [[ ! -r "$nvm_path" ]]; then
+    nvm_prefix=$("$brew_bin" --prefix nvm) || exit 1
+    nvm_path="$nvm_prefix/libexec/nvm.sh"
+  fi
+  mkdir -p "$NVM_DIR" || exit 1
+  . "$nvm_path" --no-use || exit 1
+  if ! nvm version 'lts/*' >/dev/null; then
+    nvm install --lts || exit 1
+  fi
+  nvm alias default 'lts/*'
+)
+
+dry_run=false
+install_homebrew=false
+apply_macos=false
+apply_dock=false
+packages=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run) dry_run=true ;;
+    --install-homebrew) install_homebrew=true ;;
+    --macos) apply_macos=true ;;
+    --dock) apply_dock=true ;;
+    --package)
+      shift
+      case "${1:-}" in
+        shell|bashrc|zshrc|nushell|git|gh|aerospace|karabiner|vscode) packages+=("$1") ;;
+        *) fail 'Pass a package name from ./setup --help after --package.' ;;
+      esac
+      ;;
+    -h|--help) usage; exit 0 ;;
+    *) fail "Unknown option $1. See ./setup --help." ;;
+  esac
+  shift
+done
+
+if [[ ${#packages[@]} -eq 0 ]]; then
+  packages=(shell bashrc zshrc nushell git gh aerospace karabiner vscode)
+elif (package_selected bashrc || package_selected zshrc || package_selected nushell) && ! package_selected shell; then
+  packages=(shell "${packages[@]}")
+fi
+
+[[ "$(uname -s)" == Darwin ]] || fail 'This setup script requires macOS.'
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+karabiner_target="$HOME/.config/karabiner"
+
+brew_bin=$(find_brew) || brew_bin=
+stow_bin=$(command -v stow) || stow_bin=
+if [[ -z "$stow_bin" && -n "$brew_bin" && -x "${brew_bin%/*}/stow" ]]; then
+  stow_bin="${brew_bin%/*}/stow"
+fi
+
+if "$dry_run"; then
+  if [[ -z "$brew_bin" ]]; then
+    if "$install_homebrew"; then
+      printf '%s\n' 'Would install Homebrew.'
+    else
+      printf '%s\n' 'Homebrew is required. Rerun with --install-homebrew to install it.'
+    fi
+  fi
+  printf '%s\n' 'Homebrew dependencies (including JetBrains Mono):'
+  cat Brewfile
+  if package_selected zshrc; then
+    printf '%s\n' 'Would install Oh My Zsh if missing.'
+  fi
+  if package_selected shell; then
+    printf '%s\n' 'Would install Node LTS if missing and set the nvm default to lts/*.'
+  fi
+  if package_selected git; then
+    printf '%s\n' 'Would configure GPG passphrase caching and pinentry-mac.'
+  fi
+  if package_selected karabiner && karabiner_conflict; then
+    printf '%s\n' "Setup would stop: move $karabiner_target aside to link the Karabiner config."
+  fi
+  if [[ ! -d "$HOME/.config" ]]; then
+    printf '%s\n' 'Would create ~/.config so Stow links into it.'
+  fi
+  printf 'Stow packages: %s\n' "${packages[*]}"
+  if "$apply_macos"; then printf '%s\n' 'Would run ./macos.'; fi
+  if "$apply_dock"; then
+    printf '%s\n' 'Would install dockutil if needed and run ./dock.'
+    ./dock --dry-run
+  fi
+  if [[ -n "$stow_bin" ]]; then
+    stow_packages --simulate --verbose
+  else
+    printf '%s\n' 'Install Stow to preview individual links and conflicts.'
+  fi
+  exit 0
+fi
+
+if package_selected karabiner && karabiner_conflict; then
+  fail "Move $karabiner_target aside, then rerun setup to link the Karabiner config."
+fi
+# Without a real ~/.config, folding would link the whole folder into a package.
+mkdir -p "$HOME/.config"
+if [[ -n "$stow_bin" ]]; then
+  stow_packages --simulate --verbose
+fi
+
+if [[ -z "$brew_bin" ]]; then
+  "$install_homebrew" || fail 'Homebrew is required. Run ./setup --install-homebrew to install it.'
+  installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
+  /bin/bash -c "$installer"
+  brew_bin=$(find_brew) || fail 'The Homebrew installer finished, but brew could not be located.'
+fi
+
+brew_env=$("$brew_bin" shellenv bash)
+eval "$brew_env"
+if [[ -z "$stow_bin" ]]; then
+  "$brew_bin" install stow
+  stow_bin=$(command -v stow)
+  stow_packages --simulate --verbose
+fi
+
+# Link before Homebrew installs Karabiner so its first launch uses this config.
+if package_selected karabiner; then link_karabiner; fi
+"$brew_bin" bundle install --no-upgrade --file=Brewfile
+if package_selected zshrc; then setup_zsh; fi
+if package_selected shell; then setup_node; fi
+stow_packages
+if package_selected git; then
+  ./.gnupg/configure-agent "$("$brew_bin" --prefix)/bin/pinentry-mac"
+fi
+
+if "$apply_dock"; then
+  if ! command -v dockutil >/dev/null 2>&1; then
+    "$brew_bin" install dockutil
+  fi
+  ./dock
+fi
+if "$apply_macos"; then ./macos; fi

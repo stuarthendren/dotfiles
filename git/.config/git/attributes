@@ -1,0 +1,46 @@
+# Generated files
+package-lock.json -diff
+*.min.js -diff
+
+# Image metadata
+*.avif diff=exif
+*.gif diff=exif
+*.heic diff=exif
+*.ico diff=exif
+*.jpeg diff=exif
+*.jpg diff=exif
+*.png diff=exif
+*.tif diff=exif
+*.tiff diff=exif
+*.webp diff=exif
+
+# Fonts
+*.otf -diff
+*.ttf -diff
+*.woff -diff
+*.woff2 -diff
+
+# Audio and video
+*.flac -diff
+*.m4a -diff
+*.mp3 -diff
+*.wav -diff
+*.mov -diff
+*.mp4 -diff
+*.webm -diff
+
+# Documents
+*.docx diff=docx
+*.pdf diff=pdf
+*.pptx -diff
+*.xlsx -diff
+
+# Archives and binary data
+*.7z -diff
+*.dmg -diff
+*.gz -diff
+*.tar -diff
+*.zip -diff
+*.sqlite -diff
+*.sqlite3 -diff
+*.wasm -diff

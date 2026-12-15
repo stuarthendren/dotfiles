@@ -1,0 +1,60 @@
+[user]
+	name = Stuart Hendren
+	email = stuart@committed.io
+	signingkey = FDF9097005963847
+
+[color]
+	branch = auto
+	diff = auto
+	status = auto
+[color "branch"]
+	current = yellow reverse
+	local = yellow
+	remote = green
+[color "diff"]
+	meta = yellow bold
+	frag = magenta bold
+	old = red bold
+	new = green bold
+[color "status"]
+	added = yellow
+	changed = green
+	untracked = cyan
+
+[include]
+	path = aliases
+
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+[core]
+	editor = code --wait
+
+#tools
+[merge]
+ tool = vscode
+[mergetool "vscode"]
+ cmd = code --wait $MERGED
+[diff]
+ tool = vscode
+[diff "exif"]
+	textconv = exiftool
+[diff "docx"]
+	textconv = pandoc --from=docx --to=markdown --wrap=none
+[diff "pdf"]
+	textconv = "sh -c 'exec pdftotext -layout -nopgbrk \"$1\" -' --"
+[difftool "vscode"]
+ cmd = code --wait --diff $LOCAL $REMOTE
+
+[push]
+	default = matching
+	followTags = true
+[commit]
+	gpgsign = true
+[init]
+	defaultBranch = main
+[pull]
+	rebase = true
