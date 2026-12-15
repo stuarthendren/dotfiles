@@ -138,16 +138,17 @@ ctrl-alt-cmd-8 = 'workspace 8'
 ctrl-alt-cmd-9 = 'workspace 9'
 ctrl-alt-cmd-a = 'workspace A'
 ctrl-alt-cmd-b = 'workspace B'
-ctrl-alt-cmd-c = 'workspace C'
-ctrl-alt-cmd-d = 'workspace D'
-ctrl-alt-cmd-m = 'workspace M'
-ctrl-alt-cmd-n = 'workspace N'
-ctrl-alt-cmd-o = 'workspace O'
+ctrl-alt-cmd-c = 'workspace C' # Claude
+ctrl-alt-cmd-d = 'workspace D' # dev
+ctrl-alt-cmd-g = 'workspace G' # Guitar
+ctrl-alt-cmd-m = 'workspace M' # Media
+ctrl-alt-cmd-n = 'workspace N' # Notes
+ctrl-alt-cmd-o = 'workspace O' # Other
 ctrl-alt-cmd-p = 'workspace P'
 ctrl-alt-cmd-r = 'workspace R'
 ctrl-alt-cmd-s = 'workspace S'
-ctrl-alt-cmd-t = 'workspace T'
-ctrl-alt-cmd-z = 'workspace Z'
+ctrl-alt-cmd-t = 'workspace T' # Terminal
+ctrl-alt-cmd-z = 'workspace Z' # Work
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-workspace
 ctrl-alt-cmd-shift-1 = 'move-node-to-workspace 1'
@@ -161,16 +162,17 @@ ctrl-alt-cmd-shift-8 = 'move-node-to-workspace 8'
 ctrl-alt-cmd-shift-9 = 'move-node-to-workspace 9'
 ctrl-alt-cmd-shift-a = 'move-node-to-workspace A'
 ctrl-alt-cmd-shift-b = 'move-node-to-workspace B'
-ctrl-alt-cmd-shift-c = 'move-node-to-workspace C'
-ctrl-alt-cmd-shift-d = 'move-node-to-workspace D'
-ctrl-alt-cmd-shift-m = 'move-node-to-workspace M'
-ctrl-alt-cmd-shift-n = 'move-node-to-workspace N'
-ctrl-alt-cmd-shift-o = 'move-node-to-workspace O'
+ctrl-alt-cmd-shift-c = 'move-node-to-workspace C' # Claude
+ctrl-alt-cmd-shift-d = 'move-node-to-workspace D' # dev
+ctrl-alt-cmd-shift-g = 'move-node-to-workspace G' # Guitar
+ctrl-alt-cmd-shift-m = 'move-node-to-workspace M' # Media
+ctrl-alt-cmd-shift-n = 'move-node-to-workspace N' # Notes
+ctrl-alt-cmd-shift-o = 'move-node-to-workspace O' # Other
 ctrl-alt-cmd-shift-p = 'move-node-to-workspace P'
 ctrl-alt-cmd-shift-r = 'move-node-to-workspace R'
 ctrl-alt-cmd-shift-s = 'move-node-to-workspace S'
-ctrl-alt-cmd-shift-t = 'move-node-to-workspace T'
-ctrl-alt-cmd-shift-z = 'move-node-to-workspace Z'
+ctrl-alt-cmd-shift-t = 'move-node-to-workspace T' # Terminal
+ctrl-alt-cmd-shift-z = 'move-node-to-workspace Z' # Work
 
 ctrl-alt-cmd-f = 'fullscreen'
 
@@ -238,6 +240,7 @@ run = "move-node-to-workspace C"
 if.app-id = 'com.microsoft.VSCode' 
 run = "move-node-to-workspace D"
 
+# Guitar
 # M Media
 
 
@@ -262,12 +265,17 @@ run = "move-node-to-workspace S"
 # T Terminal
 
 [[on-window-detected]]
-if.app-id = 'com.googlecode.iterm2'
+if.app-id = 'com.apple.Terminal'
 run = "move-node-to-workspace T"
 
 [[on-window-detected]]
-if.app-id = 'com.apple.Terminal'
+if.app-id = 'ev.warp.Warp-Stable'
 run = "move-node-to-workspace T"
+
+[[on-window-detected]]
+if.app-id = 'com.superlogical.rex'
+run = "move-node-to-workspace T"
+
 
 # Z Work
 
